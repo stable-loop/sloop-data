@@ -48,6 +48,30 @@ end
 
 The controller name determines the model: `WidgetsController` uses `Widget`. The application must provide the model and its Pundit policy. The base controller authorizes the model class for `index`, `new`, and `create`, uses `policy_scope` to list records, authorizes individual records, and gets `permitted_attributes` from the policy for create and update. The views also use `headers` for index columns and the `index?`, `new?`, `show?`, `edit?`, and `destroy?` permissions to decide which actions to display.
 
+Add the following methods to the host application's `ApplicationPolicy` so the data views can authorize access and determine form attributes and index columns:
+
+```ruby
+def index? = admin?
+
+def permitted_attributes = record_attributes
+def headers = record_attributes
+
+private
+
+def admin? = user&.admin?
+def record_attributes = record.attribute_names.map(&:to_sym)
+```
+
+Resource-specific policies can override these methods to choose which columns appear in the index and which attributes are permitted. For example, `UserPolicy` can define:
+
+```ruby
+def headers = %i[name email role]
+
+def permitted_attributes
+  %i[name email role]
+end
+```
+
 ## Adding the data menu
 
 `data/dropdown` is a navigation partial that builds links for resource controllers found under `app/controllers/data/` (excluding `application_controller` and `attachments_controller`). Render it inside your navigation list:
