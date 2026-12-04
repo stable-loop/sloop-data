@@ -5,7 +5,13 @@ class Data
     def action?(action_name) = params[:action] == action_name.to_s
 
     def data_path_for(object, action = :show)
-      return url_for(controller: "data/#{object.base_class.name.pluralize.underscore}", action:) if object.is_a?(Class)
+      if object.is_a?(Class)
+        return url_for(
+          controller: "data/#{object.base_class.name.pluralize.underscore}",
+          action:,
+          id: nil
+        )
+      end
 
       url_for(controller: "data/#{object.class.base_class.name.pluralize.underscore}", action:, id: object.id)
     end
